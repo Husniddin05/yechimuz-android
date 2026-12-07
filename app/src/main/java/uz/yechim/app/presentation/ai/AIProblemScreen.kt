@@ -23,6 +23,7 @@ import kotlinx.coroutines.launch
 import uz.yechim.app.core.network.RetrofitClient
 import uz.yechim.app.core.theme.*
 import uz.yechim.app.data.model.CategoryDto
+import uz.yechim.app.data.model.CreateProblemRequest
 import uz.yechim.app.data.model.GenerateChallengeRequest
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -176,30 +177,49 @@ fun AIProblemScreen(onChallengePublished: () -> Unit) {
             // Submit button
             Button(
                 onClick = {
-                    if (title.isNotBlank() && description.isNotBlank()) {
+                    if (title.trim().length >= 5 && description.trim().length >= 20) {
+                        val categoryId = selectedCategory?.id ?: categories.firstOrNull()?.id
+                        if (categoryId == null) {
+                            errorMessage = "Kategoriya tanlang."
+                            return@Button
+                        }
                         isLoading = true
                         errorMessage = null
                         coroutineScope.launch {
                             try {
-                                val res = apiService.generateChallenge(
-                                    GenerateChallengeRequest(
-                                        title = title,
-                                        rawDescription = description,
-                                        categoryId = selectedCategory?.id,
-                                        region = null
+                                val problemRes = apiService.createProblem(
+                                    CreateProblemRequest(
+                                        title = title.trim(),
+                                        rawDescription = description.trim(),
+                                        categoryId = categoryId,
+                                        region = "Farg'ona"
                                     )
                                 )
-                                if (res.isSuccessful && res.body()?.success == true) {
-                                    onChallengePublished()
+                                val createdProblemId = problemRes.body()?.data?.id
+                                if (problemRes.isSuccessful && problemRes.body()?.success == true && createdProblemId != null) {
+                                    val aiRes = apiService.generateChallenge(
+                                        GenerateChallengeRequest(
+                                            problemId = createdProblemId,
+                                            title = title.trim(),
+                                            rawDescription = description.trim(),
+                                            categoryId = categoryId,
+                                            region = "Farg'ona"
+                                        )
+                                    )
+                                    if (aiRes.isSuccessful && aiRes.body()?.success == true) {
+                                        onChallengePublished()
+                                    } else {
+                                        errorMessage = aiRes.body()?.error ?: "AI Challenge yaratishda xatolik."
+                                    }
                                 } else {
-                                    errorMessage = res.body()?.error ?: "Muammo joylashda xatolik."
+                                    errorMessage = problemRes.body()?.error ?: "Muammo joylashda xatolik."
                                 }
                             } catch (e: Exception) {
                                 errorMessage = "Tarmoq xatosi."
                             } finally { isLoading = false }
                         }
                     } else {
-                        errorMessage = "Sarlavha va tavsif majburiy."
+                        errorMessage = "Sarlavha (kamida 5 belgi) va tavsif (kamida 20 belgi) majburiy."
                     }
                 },
                 modifier = Modifier.fillMaxWidth().height(52.dp),

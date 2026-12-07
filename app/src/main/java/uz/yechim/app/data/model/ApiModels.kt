@@ -117,8 +117,37 @@ data class RegisterRequest(
 )
 
 data class GenerateChallengeRequest(
+    @SerializedName("problemId") val problemId: String? = null,
     @SerializedName("title") val title: String,
     @SerializedName("rawDescription") val rawDescription: String,
     @SerializedName("categoryId") val categoryId: String?,
     @SerializedName("region") val region: String?
+)
+
+data class CreateProblemRequest(
+    @SerializedName("title") val title: String,
+    @SerializedName("rawDescription") val rawDescription: String,
+    @SerializedName("categoryId") val categoryId: String,
+    @SerializedName("region") val region: String = "Farg'ona"
+)
+
+data class SolverMatchDto(
+    @SerializedName("solverId") val solverId: String,
+    @SerializedName("solverName") val solverName: String,
+    @SerializedName("matchScore") val matchScore: Int,
+    @SerializedName("matchReasons") val matchReasons: List<String>
+)
+
+data class EvaluateSolutionRequest(
+    @SerializedName("solutionId") val solutionId: String? = null,
+    @SerializedName("customData") val customData: Map<String, Any>? = null
+)
+
+data class SubmitSolutionRequest(
+    @SerializedName("challengeId") val challengeId: String,
+    @SerializedName("title") val title: String,
+    @SerializedName("description") val description: String,
+    @SerializedName("technicalApproach") val technicalApproach: String,
+    @SerializedName("estimatedCost") val estimatedCost: Double = 0.0,
+    @SerializedName("estimatedDays") val estimatedDays: Int = 30
 )

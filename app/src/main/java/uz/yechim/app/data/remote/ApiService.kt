@@ -27,6 +27,9 @@ interface ApiService {
     @GET("problems/{id}")
     suspend fun getProblemById(@Path("id") id: String): Response<ApiResponse<ProblemDto>>
 
+    @POST("problems")
+    suspend fun createProblem(@Body request: CreateProblemRequest): Response<ApiResponse<ProblemDto>>
+
     // Categories
     @GET("categories")
     suspend fun getCategories(): Response<ApiResponse<List<CategoryDto>>>
@@ -35,9 +38,19 @@ interface ApiService {
     @GET("solvers")
     suspend fun getSolvers(): Response<ApiResponse<List<SolverDto>>>
 
-    // AI Problem Assistant
+    // Solutions
+    @POST("solutions")
+    suspend fun submitSolution(@Body request: SubmitSolutionRequest): Response<ApiResponse<Any>>
+
+    // AI Engine
     @POST("ai/generate-challenge")
     suspend fun generateChallenge(@Body request: GenerateChallengeRequest): Response<ApiResponse<Any>>
+
+    @GET("ai/match-solvers/{challengeId}")
+    suspend fun matchSolvers(@Path("challengeId") challengeId: String): Response<ApiResponse<List<SolverMatchDto>>>
+
+    @POST("ai/evaluate-solution")
+    suspend fun evaluateSolution(@Body request: EvaluateSolutionRequest): Response<ApiResponse<Any>>
 
     // Secure Chat
     @GET("chat/{solutionId}")
